@@ -1,0 +1,79 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum FileStatus {
+  PENDING
+  UPLOADED
+  FAILED
+}
+
+model Author {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  posts        Post[]
+  files        Image[]
+}
+
+model Post {
+  id           String    @id @default(uuid())
+  title        String
+  slug         String    @unique
+  content      String
+  publishedAt  DateTime?
+  author       Author    @relation(fields: [authorId], references: [id])
+  authorId     String
+  coverImage   Image?    @relation("PostCoverImage", fields: [coverImageId], references: [id])
+  coverImageId String?
+  comments     Comment[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([slug])
+  @@index([publishedAt])
+}
+
+model Image {
+  id            String     @id @default(uuid())
+  url           String
+  key           String     @unique
+  name          String
+  mimeType      String
+  size          Int
+  status        FileStatus @default(PENDING)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  coverForPosts Post[]     @relation("PostCoverImage")
+  author        Author     @relation(fields: [authorId], references: [id])
+  authorId      String
+}
+
+model Comment {
+  id          String    @id @default(uuid())
+  authorName  String
+  authorEmail String
+  content     String
+  post        Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId      String
+  reply       Comment?  @relation("CommentReply", fields: [replyId], references: [id])
+  replyId     String?   @unique
+  parent      Comment?  @relation("CommentReply")
+  createdAt   DateTime  @default(now())
+  @@index([postId])
+}
