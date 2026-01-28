@@ -4,7 +4,7 @@
 	"main": "index.js",
 	"scripts": {
 		"dev": "nodemon",
-		"build": "tsc",
+		"build": "tsc && tsc-alias",
 		"start": "node dist/server.js",
 		"prisma:migrate": "npx prisma migrate dev",
 		"prisma:generate": "npx prisma generate",
@@ -55,6 +55,7 @@
 		"prettier": "^3.7.4",
 		"prisma": "^6.19.1",
 		"ts-node": "^10.9.2",
+		"tsc-alias": "^1.8.16",
 		"tsconfig-paths": "^4.2.0",
 		"typescript": "^5.9.3"
 	}
